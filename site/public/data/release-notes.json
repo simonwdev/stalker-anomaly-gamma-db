@@ -1,5 +1,32 @@
 [
   {
+    "date": "2026-12-11",
+    "entries": [
+      {
+        "type": "added",
+        "text": "GAMMA 0.9.5.1 has been released and is now the default mod pack. It adds the sawn-off Mosin, new weapon and scope variants, and icons for the new items. The extra BM-16 and TOZ-34 double-barrel variants, such as the decorated and Mark 4 TOZ-34, were removed in this release and are no longer listed. GAMMA 0.9.5 is still available from the pack switcher.",
+        "highlight": true,
+        "summaryKey": "app_whats_new_gamma_0951"
+      },
+      {
+        "type": "added",
+        "text": "Weapons that load one round at a time now carry a \"1 by 1\" badge, and a new Reload filter splits them from weapons that swap the whole magazine. In GAMMA 0.9.5.1 that's 33 shotguns, including the KS-23, Ithaca and Benelli, plus the K98, Mosin, sawn-off Mosin, Winchester 1873, M79 and RG-6."
+      },
+      {
+        "type": "added",
+        "text": "The stalkers-connected counter in the header now draws a line of the last 24 hours. Click it to open the signal log: a 24-hour chart with the day's peak, whether the Zone is busier or quieter than usual for this hour, when it's usually busiest, and the record number of stalkers online."
+      },
+      {
+        "type": "fixed",
+        "text": "In GAMMA 0.9.5, 223 items showed English names when the site was set to Russian. GAMMA 0.9.5.1 uses the game's Russian text for every item name and description."
+      },
+      {
+        "type": "fixed",
+        "text": "12-gauge shotguns listed a home-made buckshot as compatible ammo, shown as the raw name ammo-12x70-buck_self. No trader sells it and nothing drops or crafts it, so it's now hidden as unobtainable and no longer appears on any shotgun."
+      }
+    ]
+  },
+  {
     "date": "2026-09-13",
     "entries": [
       {
