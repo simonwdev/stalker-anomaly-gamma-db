@@ -1,7 +1,7 @@
 // Installs the MO2 icon-extractor plugin and stages its CSV.
 //
 // Usage: node scripts/setup-icon-extractor.mjs [--pack <pack-id>]
-import { cpSync, mkdirSync } from "fs";
+import { cpSync, existsSync, mkdirSync } from "fs";
 import { dirname, join } from "path";
 import { GAMMA_DIR, REPO_ROOT, USADE_DIR, defaultPack } from "./lib/gamma-paths.mjs";
 
@@ -21,6 +21,12 @@ mkdirSync(dirname(pluginDest), { recursive: true });
 cpSync(pluginSource, pluginDest);
 console.log(`Done — copied ${pluginSource} to ${pluginDest}`);
 
-mkdirSync(dirname(csvDest), { recursive: true });
-cpSync(csvSource, csvDest);
-console.log(`Done — copied ${csvSource} to ${csvDest}`);
+// The CSV comes from the in-game "Export item icons" command. Until it has been
+// imported, install the plugin alone: import-game-exports.mjs stages the CSV later.
+if (!existsSync(csvSource)) {
+  console.log(`Skipped CSV — ${csvSource} not found. Run "Export item icons" in game, then import-game-exports.mjs (it stages the CSV).`);
+} else {
+  mkdirSync(dirname(csvDest), { recursive: true });
+  cpSync(csvSource, csvDest);
+  console.log(`Done — copied ${csvSource} to ${csvDest}`);
+}

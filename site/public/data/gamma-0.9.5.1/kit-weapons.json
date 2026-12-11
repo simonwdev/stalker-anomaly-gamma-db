@@ -1,0 +1,131 @@
+{
+  "apsabigo": [
+    "wpn_aps_bas_apsabigo"
+  ],
+  "m9_upgr_kit": [
+    "wpn_beretta_m9_upgr_kit"
+  ],
+  "226sig_kit": [
+    "wpn_hpsa_226sig_kit",
+    "wpn_sig226_226sig_kit"
+  ],
+  "pb_upgr_kit": [
+    "wpn_pb_pb_upgr_kit"
+  ],
+  "pl15_scolaz": [
+    "wpn_pl15_pl15_scolaz",
+    "wpn_pl15_tan_pl15_scolaz"
+  ],
+  "pm_upgr_kit": [
+    "wpn_pm_actor_pm_upgr_kit",
+    "wpn_pm_custom_pm_upgr_kit",
+    "wpn_pm_pm_upgr_kit"
+  ],
+  "u2p2g0r": [
+    "wpn_sig220_n_u2p2g0r",
+    "wpn_sig220_u2p2g0r"
+  ],
+  "upg220": [
+    "wpn_sig220_n_upg220",
+    "wpn_sig220_upg220"
+  ],
+  "gurza_up": [
+    "wpn_sr1m_gurza_up"
+  ],
+  "sr1upgr1": [
+    "wpn_sr1m_sr1upgr1"
+  ],
+  "tt_upgr_kit": [
+    "wpn_tt33_modern_tt_upgr_kit",
+    "wpn_tt33_tt_upgr_kit"
+  ],
+  "mod9": [
+    "wpn_walther_mod9",
+    "wpn_walther_p99_mod9"
+  ],
+  "infiltrator_tactical_kit": [
+    "wpn_aug_freedom_infiltrator_tactical_kit"
+  ],
+  "spectre_tactical_kit": [
+    "wpn_aug_freedom_spectre_tactical_kit"
+  ],
+  "ots2_upgr_kit": [
+    "wpn_kiparis_ots2_upgr_kit"
+  ],
+  "kurtz": [
+    "wpn_mp5_kurtz"
+  ],
+  "sr2_upkit": [
+    "wpn_sr2_veresk_sr2_upkit"
+  ],
+  "vitup": [
+    "wpn_vityaz_vitup"
+  ],
+  "23_up": [
+    "wpn_ks23_23_up"
+  ],
+  "kab_up": [
+    "wpn_ks23_kaban_kab_up"
+  ],
+  "vorkuta": [
+    "wpn_ks23_vorkuta"
+  ],
+  "obrez": [
+    "wpn_toz34_obrez",
+    "wpn_mosin_obrez"
+  ],
+  "shakal": [
+    "wpn_ak105_shakal"
+  ],
+  "swamp": [
+    "wpn_ak105_swamp"
+  ],
+  "mono_kit": [
+    "wpn_ak12_custom_mono_kit"
+  ],
+  "5c_tik": [
+    "wpn_ak5c_bas_5c_tik"
+  ],
+  "sup": [
+    "wpn_ash12_sup",
+    "wpn_dtmdr_black_sup",
+    "wpn_dtmdr_sup",
+    "wpn_mk47_sup"
+  ],
+  "kit_aus_tri": [
+    "wpn_fal_aus_kit_aus_tri"
+  ],
+  "kit_fal_leup": [
+    "wpn_fal_aus_kit_fal_leup"
+  ],
+  "kit_sa5x_spec": [
+    "wpn_fal_aus_kit_sa5x_spec"
+  ],
+  "cut_kit": [
+    "wpn_g36v_rwap_cut_kit"
+  ],
+  "admin": [
+    "wpn_xm4_admin"
+  ],
+  "bd": [
+    "wpn_xm4_bd"
+  ],
+  "mauser_kit": [
+    "wpn_k98_mauser_kit"
+  ],
+  "silen98": [
+    "wpn_k98_mod_silen98"
+  ],
+  "archangel": [
+    "wpn_remington700_archangel"
+  ],
+  "lapua700": [
+    "wpn_remington700_lapua700"
+  ],
+  "magpul_pro": [
+    "wpn_remington700_magpul_pro"
+  ],
+  "mod_x_gen3": [
+    "wpn_remington700_mod_x_gen3"
+  ]
+}

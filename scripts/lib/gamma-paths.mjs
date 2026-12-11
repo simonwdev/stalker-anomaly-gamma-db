@@ -19,7 +19,7 @@ import { fileURLToPath } from "url";
 
 export const REPO_ROOT = resolve(import.meta.dirname, "..", "..");
 
-export const GAMMA_DIR = process.env.GAMMA_DIR || "C:\\games\\gamma0.9.5\\gamma";
+export const GAMMA_DIR = process.env.GAMMA_DIR || "C:\\games\\gamma0.9.5.1\\GAMMA";
 export const MODS_DIR = join(GAMMA_DIR, "mods");
 export const OVERWRITE_DIR = join(GAMMA_DIR, "overwrite");
 

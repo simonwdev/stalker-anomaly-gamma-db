@@ -2,8 +2,21 @@
   "hiddenFields": ["st_data_export_zoom_factor", "st_data_export_perk_description"],
   "packs": [
     {
+      "id": "gamma-0.9.5.1",
+      "name": "GAMMA 0.9.5.1",
+      "baseCarryWeight": 33,
+      "links": [
+        { "url": "https://discord.gg/stalker-gamma", "icon": "discord", "label": "Discord" },
+        { "url": "https://www.stalkergamma.com/", "icon": "globe", "label": "Website" },
+        { "url": "https://github.com/Grokitach/Stalker_GAMMA", "icon": "github", "label": "GitHub" }
+      ]
+    },
+    {
       "id": "gamma-0.9.5",
       "name": "GAMMA 0.9.5",
+      "status": "old",
+      "statusColor": "#f87171",
+      "deprecated": true,
       "baseCarryWeight": 33,
       "links": [
         { "url": "https://discord.gg/stalker-gamma", "icon": "discord", "label": "Discord" },
@@ -55,5 +68,5 @@
       ]
     }
   ],
-  "default": "gamma-0.9.5"
+  "default": "gamma-0.9.5.1"
 }

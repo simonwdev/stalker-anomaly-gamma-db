@@ -83,7 +83,14 @@ if (-not (Test-Path -LiteralPath $source -PathType Container)) {
     throw "No gamedata folder in source repo: $source"
 }
 
-if (Test-Path -LiteralPath $link) {
+# Older setups junctioned the whole mod folder to the repo root. MO2 still finds
+# gamedata inside it, so treat that as linked rather than as a real directory.
+$rootItem = Get-Item -LiteralPath $modRoot -Force -ErrorAction SilentlyContinue
+if ($rootItem -and ($rootItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+    $rootItem.Target.TrimEnd('\') -eq $SourceRepo.TrimEnd('\')) {
+    Write-Host "Already linked: $modRoot -> $SourceRepo (whole-folder junction)"
+    Write-Host "Refresh MO2 (F5) and enable '$Name' in the left pane."
+} elseif (Test-Path -LiteralPath $link) {
     $item = Get-Item -LiteralPath $link -Force
     $isJunction = $item.Attributes -band [IO.FileAttributes]::ReparsePoint
     if ($isJunction -and $item.Target.TrimEnd('\') -eq $source.TrimEnd('\')) {
