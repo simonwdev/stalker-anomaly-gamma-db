@@ -6,7 +6,9 @@
 #
 #   .\scripts\link-mo2-mod.ps1
 #   .\scripts\link-mo2-mod.ps1 -Remove
-#   .\scripts\link-mo2-mod.ps1 -SourceRepo "C:\path\to\repo" -ModsDir "D:\...\mods"
+#   .\scripts\link-mo2-mod.ps1 -SourceRepo "<path to repo>" -ModsDir "<GAMMA>\mods"
+#
+# Both default from scripts\lib\gamma-paths.mjs (USADE_DIR and GAMMA_DIR).
 #
 # MO2 mods hold their payload under <mod>\gamedata, and the source repo root also
 # carries .git, README.md, data\ and scripts\ that have no business in the VFS. So
@@ -20,7 +22,7 @@ param(
     [string]$SourceRepo,
 
     # MO2 mods folder to link into
-    [string]$ModsDir = "D:\gamma0.9.5\GAMMA\mods",
+    [string]$ModsDir,
 
     # Mod folder name as it appears in MO2. Defaults to the source repo's folder
     # name so the link is obviously a dev checkout rather than an installed copy.
@@ -32,10 +34,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Default to the sibling checkout: scripts\ -> repo root -> C:\Source\Other.
-if (-not $SourceRepo) {
-    $siblings = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-    $SourceRepo = Join-Path $siblings "Universal-Stalker-Anomaly-Data-Export"
+if (-not $SourceRepo -or -not $ModsDir) {
+    $paths = node (Join-Path $PSScriptRoot "lib\gamma-paths.mjs") | Out-String | ConvertFrom-Json
+    if (-not $SourceRepo) { $SourceRepo = $paths.usadeDir }
+    if (-not $ModsDir) { $ModsDir = $paths.modsDir }
 }
 
 # Derived here rather than in param() because it follows $SourceRepo, which is

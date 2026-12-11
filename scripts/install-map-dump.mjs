@@ -1,9 +1,9 @@
 import { cpSync, mkdirSync } from 'fs';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname } from 'path';
+import { OVERWRITE_DIR } from './lib/gamma-paths.mjs';
 
-const src = resolve(dirname(fileURLToPath(import.meta.url)), 'zzz_gamma_map_entities.script');
-const dest = 'C:\\Stalker_GAMMA\\overwrite\\gamedata\\scripts\\zzz_gamma_map_entities.script';
+const src = join(import.meta.dirname, 'zzz_gamma_map_entities.script');
+const dest = join(OVERWRITE_DIR, 'gamedata', 'scripts', 'zzz_gamma_map_entities.script');
 
 mkdirSync(dirname(dest), { recursive: true });
 cpSync(src, dest);

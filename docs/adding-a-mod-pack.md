@@ -11,6 +11,10 @@ The existing packs (`gamma-0.9.5`, `gamma-0.9.4`, `anomaly-1.5.3`, `gra-2.5`,
 
 ## Overview
 
+For a new GAMMA release, follow
+[Updating for a new GAMMA release](#updating-for-a-new-gamma-release) instead; it
+runs these sections in order with the extra steps an update needs.
+
 1. Export the pack's data from the game with [USADE](https://github.com/SaloEater/Universal-Stalker-Anomaly-Data-Export).
 2. Pick a pack ID and create `data/<pack-id>/`.
 3. Import the exported CSVs into that folder.
@@ -32,6 +36,10 @@ The existing packs (`gamma-0.9.5`, `gamma-0.9.4`, `anomaly-1.5.3`, `gra-2.5`,
 - **The modpack installed under MO2 + USADE** — only if you're producing a fresh
   export (step 1). If you already have the `export_*.csv` files, skip straight to
   step 3.
+- **Machine paths** (the GAMMA install, its Anomaly folder, the USADE checkout)
+  default from `scripts/lib/gamma-paths.mjs`. Set `GAMMA_DIR`, `ANOMALY_DIR` or
+  `USADE_DIR` to override them; `node scripts/lib/gamma-paths.mjs` prints what
+  the scripts will use.
 - **Python 3 + Pillow** — only for the standalone icon-extraction path (step 5);
   not needed if you run the icon extractor as an MO2 plugin or skip icons.
 
@@ -42,7 +50,7 @@ Item data comes from [USADE](https://github.com/SaloEater/Universal-Stalker-Anom
 [SaloEater](https://github.com/SaloEater) — an **in-game Lua exporter** driven
 from Anomaly's debug menu. It ships as a `gamedata/` mod plus a standalone Python
 script for icons. A working copy lives locally at
-`C:\Source\Other\Universal-Stalker-Anomaly-Data-Export`.
+`C:\source\gamma\Universal-Stalker-Anomaly-Data-Export`, a sibling of this repo.
 
 The exporter emits **translation keys, not display text** — every header, item
 name, and description is written as a key like `pda_encyclopedia_name` or
@@ -53,21 +61,34 @@ Windows-1251 encoded and the pipeline decodes them automatically.
 
 ### Install
 
-1. Copy USADE's `gamedata/` into the modpack so its files are active in MO2 (the
-   helper `scripts/copy-usade-to-gamma.mjs` does this for the local GAMMA 0.9.5
-   install — edit the hard-coded source/destination paths for your setup).
-2. Launch the game and **load a save** (the exporter reads live game objects).
-3. Open the debug launcher UI with **F7** to reach the export commands.
+1. Link the USADE checkout into MO2 as a mod:
+
+   ```powershell
+   .\scripts\link-mo2-mod.ps1
+   ```
+
+   It creates `mods\[DEBUG] Universal-Stalker-Anomaly-Data-Export\` whose
+   `gamedata` is a junction to the sibling checkout, so script edits are live
+   without copying. `-Remove` takes it out again.
+2. In MO2, press **F5** and enable `[DEBUG] Universal-Stalker-Anomaly-Data-Export`.
+   Load order doesn't matter: the exporter only adds files.
+3. Launch the game and **load a save** (the exporter reads live game objects).
+4. Open the debug launcher UI with **F7** to reach the export commands.
 
 ### Run the export
 
 The F7 menu lists one command per data file (`Export weapons`, `Export ammo`,
-`Export traders`, …) plus four control commands:
+`Export traders`, …) plus five control commands:
 
+- **Toggle weapon ground spawn** — run this first on GAMMA (the console says
+  `Weapon spawn mode changed to Ground`). The weapon and melee exports then spawn
+  their temporary items on the ground, out of reach of the inventory hooks in
+  Weapon Parts Overhaul and 3DSS that otherwise crash the game. It resets when the
+  game restarts.
 - **Export all** — runs every per-file export in one go (it deliberately skips
   `Export translations`, `Export complete item list`, `Export item icons`, and
-  `Export traders mapping`, and runs weapons/outfits/melee last because they're
-  **async** — wait for all their `[END]` console messages before continuing).
+  `Export traders mapping`). Weapons, outfits and melee are **async** — wait for
+  all three `[END]` console messages before continuing.
 - **Export translation keys** — writes the set of translation keys collected so
   far in the session to `translation_keys.csv`.
 - **Export translations** — reads `translation_keys.csv` back and resolves each
@@ -127,14 +148,17 @@ The pack ID is a lowercase kebab-case slug used as the folder name and as the
 
 ## 3. Import the exported CSVs
 
-Create `data/<pack-id>/` and copy the exported CSVs into it. The repo includes a
-helper that copies every `*.csv` from a source directory:
+Create `data/<pack-id>/` and copy the exported files into it. The repo includes a
+helper that copies every CSV and JSON from the newest exporter run folder, and
+replaces `data/<pack-id>/traders/` with the run's `traders/`:
 
 ```bash
-node scripts/import-game-exports.mjs --pack <pack-id> --src "C:\path\to\overwrite\bin"
+node scripts/import-game-exports.mjs --pack <pack-id>
 ```
 
-- `--src` defaults to `C:\Stalker_GAMMA\overwrite\bin`.
+- It picks the newest timestamped folder under `<GAMMA>\overwrite\bin`. Pass
+  `--src "<run folder>"` to import a specific run, or `--root` / `--gamma` to
+  look somewhere else.
 - The destination `data/<pack-id>/` must already exist.
 - Translation CSVs (`en_us.csv`, `ru_ru.csv`, `fr_fr.csv`, `translation_keys.csv`)
   are **replaced** by default. Pass `--merge-translations` to instead add only
@@ -203,10 +227,10 @@ absent. See `data/gamma-0.9.5/` for a full example.
 
 ### Per-pack parser config (`pack.json`)
 
-The generator's default CSV parser is the **legacy** one (kept for the older
-committed packs). Current USADE, however, outputs standard **RFC 4180** CSV — so
-a freshly exported pack should opt into the RFC 4180 parser with a
-`data/<pack-id>/pack.json`:
+A pack needs no `data/<pack-id>/pack.json`, and no committed pack has one. The
+default **legacy** parser reads current USADE output (standard quoted CSV such as
+`"1,2"`) as well as the old exporter's `"val";"val"` semicolon sub-values. Add
+the file only to override one of these:
 
 ```json
 {
@@ -215,10 +239,8 @@ a freshly exported pack should opt into the RFC 4180 parser with a
 }
 ```
 
-- `csvStyle`: `"rfc4180"` for current USADE exports (standard quoted CSV); omit
-  to fall back to the legacy parser (which handles the old exporter's
-  `"val";"val"` semicolon sub-values). When in doubt, set `"rfc4180"` for any new
-  export — a wrong choice shows up as garbled multi-value fields.
+- `csvStyle`: `"rfc4180"` switches to the strict RFC 4180 parser. Reach for it
+  only if multi-value fields come out garbled.
 - `encoding`: per-file overrides for translation decoding (default
   `windows-1251`).
 
@@ -239,9 +261,9 @@ per item ID. It runs two ways:
   pointing at the `.bat` and starting in your Anomaly folder so the relative
   `data/` and `gamedata/textures` paths resolve, then run it.
 
-The repo helper `scripts/setup-icon-extractor.mjs` wires this up for the local
-GAMMA 0.9.5 install — it copies the plugin into MO2 and `export_item_icons.csv`
-to where the plugin expects it (paths are machine-specific; edit before use).
+The repo helper `scripts/setup-icon-extractor.mjs [--pack <pack-id>]` wires this
+up — it copies the plugin into MO2 and `export_item_icons.csv` to where the
+plugin expects it.
 
 Copy the resulting PNGs into `site/public/img/icons/`. They're shared across all
 packs and keyed by item ID, so an icon already present for a shared item is
@@ -315,13 +337,65 @@ npm run build
 Then load the site, switch to the new pack, and confirm categories, item detail
 (drops, recipes, disassembly, upgrades), traders, and translations all populate.
 
-> Do **not** start `npm run dev` to verify — the maintainer runs the dev server
-> themselves. Use `npm run build`.
+## Updating for a new GAMMA release
 
-## Updating an existing pack
+Run these after the GAMMA launcher installs an update. `<GAMMA>` is the MO2 folder
+(`GAMMA_DIR` in `scripts/lib/gamma-paths.mjs`) and `<prev>` the pack being
+superseded. Pass `--pack <pack-id>` to every script: until step 9 registers the
+new pack, scripts default to `<prev>`. For
+a new pack, do every step; to refresh an existing pack in place, skip steps 3 and 9.
 
-To refresh a pack with a newer export, repeat steps 1, 3, and 6 against the same
-pack ID. `--merge-translations` on import only adds keys missing from the
+1. **Read the installed version.** It's in
+   `<GAMMA>\mods\287- G.A.M.M.A. Massive Text Overhaul Project*\gamedata\configs\text\eng\_game_version.xml`
+   (the launcher's `version.txt` is a definition number, not the release). Done
+   when you have the version: the pack ID is `gamma-<version>`.
+2. **Re-enable the exporter.** The update rewrites the MO2 profile's
+   `modlist.txt`, which drops every `[DEBUG]` mod. Press F5 in MO2 and enable
+   `[DEBUG] Universal-Stalker-Anomaly-Data-Export` (run `link-mo2-mod.ps1` first if
+   it's missing from `<GAMMA>\mods`). Done when it's ticked in MO2's left pane.
+3. **Create `data/<pack-id>/`** and copy the curated files from `data/<prev>/`:
+   `item-overrides.json`, `synthetic-items.json`, `nimble.json`,
+   `pba-constants.json` and `source/new_game_loadouts_drunks.ltx` (a third-party
+   loadout mod, not part of GAMMA). Done when all five are in place.
+4. **Refresh the mod-sourced files** from the new install. In `modlist.txt` the
+   higher line wins; the `gamma-anomaly-debug` skill's resolver confirms winners.
+   Compare with `diff --strip-trailing-cr`, since mod files use CRLF.
+   - `source/new_game_loadouts.ltx` ← `G.A.M.M.A. Starting Loadouts\gamedata\configs\items\settings\new_game_loadouts.ltx`
+   - `source/perk_based_artefacts.script` ← `G.A.M.M.A. Artefacts Reinvention\gamedata\scripts\perk_based_artefacts.script`.
+     If it changed, update `pba-constants.json` by hand to match.
+   - `nimble.json` is transcribed from `Darkasleif's Nimble Upgrades Guns\gamedata\scripts\NimbleTrade.script`.
+     If that changed, update `nimble.json` by hand.
+   - `anomaly_spot_names.json`:
+     `node scripts/generate-anomaly-spot-names.mjs --pack <pack-id>`
+
+   Done when each copied file matches its winner and each curated JSON agrees
+   with its script.
+5. **Export in game** (section 1): **Toggle weapon ground spawn**, **Export all**,
+   **Export translation keys** and **Export translations**, then the same three
+   exports again for each language. Finish with **Export item icons** and
+   **Export traders mapping**. Done when every `[END]` has appeared and the newest
+   run folder under `<GAMMA>\overwrite\bin` holds `en_us.csv` and `ru_ru.csv`.
+6. **Import:**
+   `node scripts/import-game-exports.mjs --pack <pack-id>`.
+   Done when every file in its closing "absent from this run" list is one you
+   meant to skip. For new icons, extract them now (section 5).
+7. **Rebuild the anomaly fields and map layer:**
+   - `node scripts/enrich-anomaly-fields.mjs --pack <pack-id>`
+   - New pack only: copy `site/public/data/<prev>/map-entities.json` into
+     `site/public/data/<pack-id>/`. A fresh map dump needs the in-game
+     `zzz_gamma_map_entities.script`; see [map-layers.md](map-layers.md).
+   - `node scripts/generate-map-anomaly-fields.mjs --pack <pack-id>`
+8. **Generate** (section 6). It runs after step 7 because `manifest.json` hashes
+   every JSON in the output folder, map files included. Done when the output has
+   no `No config for …` or `WARNING:` lines you can't explain.
+9. **Register** the pack (section 7). Move the top-level `default` to it and mark
+   `<prev>` the way `gamma-0.9.4` is marked: `"status": "old"`,
+   `"statusColor": "#f87171"`, `"deprecated": true`.
+10. **Build and verify** (section 8).
+
+### Corrections and drift
+
+`--merge-translations` on import only adds keys missing from the
 existing CSV (it never overwrites values) — it is *not* how corrections are
 kept. Hand-corrections never go in the pack's exported translation CSVs: item
 name/description overrides belong in `data/supplementary_translations.json` and

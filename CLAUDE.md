@@ -2,8 +2,7 @@
 
 ## Workflow
 - Use `npm run build` to verify changes — do NOT start `npm run dev` (the user runs it themselves)
-- `npm run typecheck` runs `vue-tsc --noEmit` for type verification
-- Never add `?v=N` cache-busting query params to asset URLs
+- `npm run typecheck` runs `vue-tsc --noEmit` for type verification- Never add `?v=N` cache-busting query params to asset URLs
 - Only make code changes when explicitly asked; discussion is not an instruction
 
 ## Git conventions
@@ -27,6 +26,7 @@ Vite root is `site/`. Notable non-obvious paths:
 - `workers/presence/` — separate Cloudflare Worker (online counter)
 - `data/<pack>/` — CSV source files (input to data pipeline)
 - `site/public/data/<pack>/` — generated JSON (output of data pipeline)
+- `scripts/lib/gamma-paths.mjs` — machine paths (GAMMA install, USADE checkout) and the default `--pack` for every script
 
 ## Components
 - Child components receive data via **props** and communicate back via **emits**
@@ -34,12 +34,12 @@ Vite root is `site/`. Notable non-obvious paths:
 - Icons use `<LucideIconName :size="N" />` — do NOT use `data-lucide` attributes or `lucide.createIcons()`
 
 ## Data pipeline
+- Exporting game data (the USADE exporter), adding a pack, or updating for a new GAMMA release → `docs/adding-a-mod-pack.md`
 - Run `node scripts/generate-index.mjs --pack <pack-id>` to regenerate JSON under `site/public/data/<pack>/`
-- When a new or updated CSV is added, review it against its docs in `data/docs/` then run the script
-- Source translation CSVs are Windows-1251 encoded; the generation script decodes them automatically
 
 ## Translations
 - `site/public/data/<pack>/translations.json` is **generated output** — never edit it directly
+- Source translation CSVs are Windows-1251 encoded; the generation script decodes them automatically (see `docs/translation-encoding.md`)
 - App UI strings (anything not from game CSVs) go in `data/app_translations.json` (en + ru both required), then regenerate
 - Supplementary item name overrides go in `data/supplementary_translations.json`
 

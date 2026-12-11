@@ -4,20 +4,21 @@
  * coordinates (1024×2634 image space) using global_rect from game_maps_single.ltx
  * and level_bounds from the dump.
  *
- * Usage: node scripts/generate-map-entities.mjs --pack gamma-0.9.5
+ * Usage: node scripts/generate-map-entities.mjs [--pack <pack-id>]
  * Output: site/public/data/<pack>/map_entities.json
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { globalRects, levelBounds as level_bounds, excludedLevels, buildAnomalyFields } from './map-projection.mjs';
+import { ANOMALY_UNPACKED_DIR, defaultPack } from './lib/gamma-paths.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 
 // ── Args ────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
-let pack = 'gamma-0.9.5';
+let pack = defaultPack();
 const packIdx = args.indexOf('--pack');
 if (packIdx !== -1 && args[packIdx + 1]) pack = args[packIdx + 1];
 
@@ -91,7 +92,7 @@ let translations = {};
 try { translations = JSON.parse(readFileSync(trPath, 'utf-8')); } catch {}
 
 // ── Parse smart terrain configs for faction/mutant data ──────────────────
-const smartConfigDir = 'C:\\Stalker_Anomaly\\tools\\_unpacked\\configs\\scripts';
+const smartConfigDir = join(ANOMALY_UNPACKED_DIR, 'configs', 'scripts');
 const stFactionData = {};
 const knownFactions = new Set(['stalker','duty','freedom','bandit','army','monolith','killer','ecolog','csky','renegade','greh','isg','zombied','merc']);
 try {
@@ -167,7 +168,7 @@ for (const ent of output) {
 }
 
 // ── Resolve land names (PDA map landmarks) from st_land_names.xml ────────
-const landNamesPath = 'C:\\Stalker_Anomaly\\tools\\_unpacked\\configs\\text\\eng\\st_land_names.xml';
+const landNamesPath = join(ANOMALY_UNPACKED_DIR, 'configs', 'text', 'eng', 'st_land_names.xml');
 const landNames = {};
 try {
   const xml = readFileSync(landNamesPath, 'utf-8');

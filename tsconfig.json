@@ -8,9 +8,8 @@
     "noEmit": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["site/src/*"]
+      "@/*": ["./site/src/*"]
     }
   },
   "include": ["site/src/**/*.ts", "site/src/**/*.vue"],

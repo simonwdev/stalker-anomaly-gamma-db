@@ -17,18 +17,19 @@
  *
  * Run after a fresh export, before generate-map-anomaly-fields.mjs. Idempotent.
  *
- * Usage: node scripts/enrich-anomaly-fields.mjs --pack gamma-0.9.5 [--mods <path>]
+ * Usage: node scripts/enrich-anomaly-fields.mjs [--pack <pack-id>] [--mods <path>]
  */
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { MODS_DIR, defaultPack } from './lib/gamma-paths.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const argVal = (flag, def) => { const i = args.indexOf(flag); return i !== -1 && args[i + 1] ? args[i + 1] : def; };
-const pack = argVal('--pack', 'gamma-0.9.5');
-const modsRoot = argVal('--mods', 'D:/gamma0.9.5/GAMMA/mods');
+const pack = argVal('--pack', defaultPack());
+const modsRoot = argVal('--mods', MODS_DIR);
 
 // Artefacts Reinvention ships the anomaly-field configs + artefact class buckets.
 const CFG_ROOT = join(modsRoot, 'G.A.M.M.A. Artefacts Reinvention/gamedata/configs');

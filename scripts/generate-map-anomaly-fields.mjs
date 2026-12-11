@@ -12,18 +12,19 @@
  * in-game map_entities.json re-dump. A full run of generate-map-entities.mjs also
  * includes these fields (both share buildAnomalyFields in map-projection.mjs).
  *
- * Usage: node scripts/generate-map-anomaly-fields.mjs --pack gamma-0.9.5
+ * Usage: node scripts/generate-map-anomaly-fields.mjs [--pack <pack-id>]
  */
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { buildAnomalyFields } from './map-projection.mjs';
+import { defaultPack } from './lib/gamma-paths.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 
 const args = process.argv.slice(2);
-let pack = 'gamma-0.9.5';
+let pack = defaultPack();
 const packIdx = args.indexOf('--pack');
 if (packIdx !== -1 && args[packIdx + 1]) pack = args[packIdx + 1];
 

@@ -12,6 +12,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { defaultPack } from "./lib/gamma-paths.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -24,9 +25,10 @@ const LZO1X = new Function(lzoSrc + "\nreturn LZO1X;")();
 const ScopParser = new Function("LZO1X", scopSrc + "\nreturn ScopParser;")(LZO1X);
 const ScocParser = new Function(scocSrc + "\nreturn ScocParser;")();
 
-// Load game data
-const index = JSON.parse(fs.readFileSync(path.join(root, "site/public/data/gamma-0.9.5/index.json"), "utf8"));
-const translations = JSON.parse(fs.readFileSync(path.join(root, "site/public/data/gamma-0.9.5/translations.json"), "utf8"));
+// Load game data (the default pack's generated JSON)
+const packData = path.join(root, "site/public/data", defaultPack());
+const index = JSON.parse(fs.readFileSync(path.join(packData, "index.json"), "utf8"));
+const translations = JSON.parse(fs.readFileSync(path.join(packData, "translations.json"), "utf8"));
 const catMap = {};
 for (const entry of index) catMap[entry.id] = entry.category;
 const knownIds = new Set(index.map(e => e.id));
@@ -34,7 +36,7 @@ const knownIds = new Set(index.map(e => e.id));
 // Load weapon data for ammo type resolution
 const weaponData = {};
 for (const slug of ["rifles", "shotguns", "smgs", "snipers", "launchers", "pistols", "melee"]) {
-    const d = JSON.parse(fs.readFileSync(path.join(root, `site/public/data/gamma-0.9.5/${slug}.json`), "utf8"));
+    const d = JSON.parse(fs.readFileSync(path.join(packData, `${slug}.json`), "utf8"));
     for (const item of d.items) weaponData[item.id] = item;
 }
 

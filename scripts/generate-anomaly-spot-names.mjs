@@ -13,19 +13,20 @@
  * Reads the load-order-winning mods (verify with the gamma-anomaly-debug
  * resolve.py if the modlist changes). Override the GAMMA mods root with --mods.
  *
- * Usage: node scripts/generate-anomaly-spot-names.mjs --pack gamma-0.9.5 [--mods <path>]
+ * Usage: node scripts/generate-anomaly-spot-names.mjs [--pack <pack-id>] [--mods <path>]
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { MODS_DIR, defaultPack } from './lib/gamma-paths.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 
 const args = process.argv.slice(2);
 const argVal = (flag, def) => { const i = args.indexOf(flag); return i !== -1 && args[i + 1] ? args[i + 1] : def; };
-const pack = argVal('--pack', 'gamma-0.9.5');
-const modsRoot = argVal('--mods', 'D:/gamma0.9.5/GAMMA/mods');
+const pack = argVal('--pack', defaultPack());
+const modsRoot = argVal('--mods', MODS_DIR);
 
 // Load-order winners (per resolve.py at time of writing).
 const PDA = join(modsRoot, 'G.A.M.M.A. ZCP 1.4 Balanced Spawns/gamedata/scripts/pda.script');

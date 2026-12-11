@@ -14,7 +14,6 @@
     "deploy": "node scripts/deploy.mjs",
     "deploy-preview": "node scripts/deploy.mjs --preview",
     "deploy-presence": "wrangler deploy --config workers/presence/wrangler.toml",
-    "test": "node --test tests/*.test.mjs",
     "typecheck": "vue-tsc --noEmit",
     "pack-mod": "node scripts/pack-mod.mjs"
   },

@@ -1,14 +1,21 @@
+// Installs the MO2 icon-extractor plugin and stages its CSV.
+//
+// Usage: node scripts/setup-icon-extractor.mjs [--pack <pack-id>]
 import { cpSync, mkdirSync } from "fs";
-import { dirname } from "path";
+import { dirname, join } from "path";
+import { GAMMA_DIR, REPO_ROOT, USADE_DIR, defaultPack } from "./lib/gamma-paths.mjs";
+
+const packIdx = process.argv.indexOf("--pack");
+const pack = packIdx !== -1 && process.argv[packIdx + 1] ? process.argv[packIdx + 1] : defaultPack();
 
 // The MO2 icon-extractor plugin (PyQt6 port) lives in the USADE repo.
-const pluginSource = "C:\\Source\\Other\\Universal-Stalker-Anomaly-Data-Export\\scripts\\extract-weapon-and-outfit-icons.py";
-const pluginDest = "D:\\gamma0.9.5\\GAMMA\\plugins\\extract-weapon-and-outfit-icons.py";
+const pluginSource = join(USADE_DIR, "scripts", "extract-weapon-and-outfit-icons.py");
+const pluginDest = join(GAMMA_DIR, "plugins", "extract-weapon-and-outfit-icons.py");
 
-// The deployed plugin resolves repo_root = <plugin dir>\.. = D:\gamma0.9.5\GAMMA,
+// The deployed plugin resolves repo_root = <plugin dir>\.. = <GAMMA>,
 // then reads its CSV from repo_root\data\export_item_icons.csv — so the CSV must land there.
-const csvSource = "C:\\Source\\Other\\stalker-anomaly-gamma-db\\data\\gamma-0.9.5\\export_item_icons.csv";
-const csvDest = "D:\\gamma0.9.5\\GAMMA\\data\\export_item_icons.csv";
+const csvSource = join(REPO_ROOT, "data", pack, "export_item_icons.csv");
+const csvDest = join(GAMMA_DIR, "data", "export_item_icons.csv");
 
 mkdirSync(dirname(pluginDest), { recursive: true });
 cpSync(pluginSource, pluginDest);

@@ -18,19 +18,20 @@
  * export_item_icons.csv is additionally staged to <GAMMA>\data\ (where the MO2
  * icon-extractor plugin reads it), so the plugin crops from the latest atlas coords.
  *
- * The GAMMA (MO2) folder defaults to C:\games\gamma0.9.5\gamma; override it with
- * --gamma or the GAMMA_DIR environment variable.
+ * The GAMMA (MO2) folder defaults to GAMMA_DIR from scripts/lib/gamma-paths.mjs;
+ * override it with --gamma.
  *
  * Usage:
- *   node scripts/import-game-exports.mjs --pack gamma-0.9.5
- *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --gamma "D:\gamma0.9.5\GAMMA"
- *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --root "C:\games\gamma0.9.5\gamma\overwrite\bin"
- *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --src "C:\games\gamma0.9.5\gamma\overwrite\bin\2026-07-16_20-27-45"
- *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --merge-translations
+ *   node scripts/import-game-exports.mjs --pack <pack-id>
+ *   node scripts/import-game-exports.mjs --pack <pack-id> --gamma "<GAMMA>"
+ *   node scripts/import-game-exports.mjs --pack <pack-id> --root "<GAMMA>\overwrite\bin"
+ *   node scripts/import-game-exports.mjs --pack <pack-id> --src "<GAMMA>\overwrite\bin\2026-07-16_20-27-45"
+ *   node scripts/import-game-exports.mjs --pack <pack-id> --merge-translations
  */
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, copyFileSync, statSync, mkdirSync, cpSync, rmSync } from "fs";
 import { join } from "path";
+import { GAMMA_DIR as DEFAULT_GAMMA_DIR } from "./lib/gamma-paths.mjs";
 
 function parseArgs(argv) {
   const args = {};
@@ -50,7 +51,7 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv);
 
-const GAMMA_DIR = args.gamma || process.env.GAMMA_DIR || "C:\\games\\gamma0.9.5\\gamma";
+const GAMMA_DIR = args.gamma || DEFAULT_GAMMA_DIR;
 const DEFAULT_ROOT = join(GAMMA_DIR, "overwrite", "bin");
 
 // The MO2 icon-extractor plugin reads its CSV from <GAMMA>\data\export_item_icons.csv

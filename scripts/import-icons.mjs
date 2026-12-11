@@ -8,12 +8,13 @@
  *
  * Usage:
  *   node scripts/import-icons.mjs
- *   node scripts/import-icons.mjs --src "D:\gamma0.9.5\GAMMA\scripts\img-data\icons"
+ *   node scripts/import-icons.mjs --src "<GAMMA>\scripts\img-data\icons"
  *   node scripts/import-icons.mjs --dest "<path>"
  */
 
 import { readdirSync, existsSync, copyFileSync, mkdirSync } from "fs";
 import { join } from "path";
+import { GAMMA_DIR } from "./lib/gamma-paths.mjs";
 
 function parseArgs(argv) {
   const args = {};
@@ -31,7 +32,6 @@ function parseArgs(argv) {
   return args;
 }
 
-const GAMMA_DIR = "D:\\gamma0.9.5\\GAMMA";
 // Where the MO2 icon-extractor plugin writes its PNGs (repo_root\scripts\img-data\icons,
 // repo_root being the plugin's parent = <GAMMA>).
 const DEFAULT_SRC = join(GAMMA_DIR, "scripts", "img-data", "icons");

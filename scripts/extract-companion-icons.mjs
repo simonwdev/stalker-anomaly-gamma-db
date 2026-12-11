@@ -13,11 +13,12 @@
 //
 // generate-index.mjs calls extractCompanionIcons() as part of the data pipeline, so
 // this normally runs automatically. Still runnable standalone for a quick re-crop:
-//   node scripts/extract-companion-icons.mjs [--pack gamma-0.9.5]
+//   node scripts/extract-companion-icons.mjs [--pack <pack-id>]
 
 import { readFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { defaultPack } from "./lib/gamma-paths.mjs";
 import sharp from "sharp";
 import { LOADOUT_MODS } from "./loadout-mods.mjs";
 
@@ -136,6 +137,6 @@ export async function extractCompanionIcons(pack, mods = LOADOUT_MODS) {
 // CLI entry: node scripts/extract-companion-icons.mjs [--pack <id>]
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1] === fileURLToPath(import.meta.url)) {
   const packArgIdx = process.argv.indexOf("--pack");
-  const pack = packArgIdx >= 0 ? process.argv[packArgIdx + 1] : "gamma-0.9.5";
+  const pack = packArgIdx >= 0 ? process.argv[packArgIdx + 1] : defaultPack();
   await extractCompanionIcons(pack);
 }
