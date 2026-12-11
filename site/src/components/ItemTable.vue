@@ -65,6 +65,9 @@
                     <template v-else-if="col.key === 'st_data_export_single_handed'">
                         <span class="badge-hands" :data-hands="item[col.key] === 'Y' ? '1' : '2'">{{ item[col.key] === 'Y' ? '1H' : '2H' }}</span>
                     </template>
+                    <template v-else-if="col.key === 'st_data_export_single_reload'">
+                        <span v-if="item[col.key] === 'Y'" class="badge-hands" data-reload="single" v-tooltip="t('app_reload_single')">{{ t('app_reload_single_short') }}</span>
+                    </template>
                     <template v-else-if="col.key === 'st_data_export_fire_modes'">
                         <span v-if="item[col.key]" class="fire-mode-list">
                             <span v-for="m in fireModes(item[col.key])" :key="m" class="badge-firemode" :data-mode="m === 'A' ? 'auto' : (m === '1' ? 'single' : 'burst')" v-tooltip="fireModeLabel(m)">{{ fireModeLabelShort(m) }}</span>

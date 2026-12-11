@@ -1563,7 +1563,7 @@ export const appDefinition = {
         },
 
         sortableFields() {
-            const fields = this.displayHeaders.filter(h => !BADGE_COLS.has(h) || h === "Type" || h === "ui_mm_repair" || h === "ui_ammo_types" || h === "st_data_export_single_handed");
+            const fields = this.displayHeaders.filter(h => !BADGE_COLS.has(h) || h === "Type" || h === "ui_mm_repair" || h === "ui_ammo_types" || h === "st_data_export_single_handed" || h === "st_data_export_single_reload");
             if (this.tableHealGroups.length > 0) fields.push("_heal");
             fields.sort((a, b) => this.headerLabel(a).localeCompare(this.headerLabel(b)));
             return fields;

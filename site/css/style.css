@@ -2282,6 +2282,10 @@ input.range-input {
     background: var(--color-blue-tint-15);
     color: var(--color-blue-soft);
 }
+.badge-hands[data-reload="single"] {
+    background: var(--color-accent-tint-15);
+    color: var(--color-accent);
+}
 /* Fire modes — same thin chip as .badge-ammo, tinted per mode */
 .fire-mode-list {
     display: inline-flex;

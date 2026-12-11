@@ -219,7 +219,7 @@ export default {
                 "st_data_export_can_be_crafted", "st_data_export_used_in_crafting",
                 "st_data_export_can_be_cooked", "st_data_export_used_in_cooking",
                 "st_data_export_cuts_thick_skin", "st_data_export_is_backpack",
-                "st_data_export_single_handed", "ui_mcm_menu_exo", "ui_st_rank",
+                "st_data_export_single_handed", "st_data_export_single_reload", "ui_mcm_menu_exo", "ui_st_rank",
             ]);
             const stats = [];
             for (const key in item) {
