@@ -47,3 +47,17 @@ Vite root is `site/`. Notable non-obvious paths:
 - Build codes are share-link IDs backed by Cloudflare KV (`BUILDS` namespace), not local encoding
 - API: `functions/api/build/[[catchall]].js` — validates a build JSON, canonicalizes (sorted keys), deflates, and stores under a SHA-256 content hash
 - Local dev for the API: `npm run dev:api` (wrangler pages dev with the `BUILDS` KV binding)
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for simonwdev/stalker-anomaly-gamma-db (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical triage labels, used as-is (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
