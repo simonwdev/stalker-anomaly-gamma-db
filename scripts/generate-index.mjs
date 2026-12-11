@@ -431,6 +431,35 @@ for (const file of files) {
   }
 }
 
+// Drop unobtainable ammo from weapon ammo-type lists. A weapon's ui_ammo_types is
+// a ;-list of ammo name keys, and vestigial entries like ammo_12x70_buck_self (the
+// tenth ammo_class slot on every 12-gauge) would otherwise show as a compatible
+// ammo on each shotgun. Only strips a key when every ammo row carrying that name
+// is unobtainable. Runs before the upgrade, faction and caliber passes read it.
+{
+  const ammoItems = categoryData.get("ammo")?.items ?? [];
+  const obtainableNames = new Set(ammoItems.filter(a => a.unobtainable !== true).map(a => a.pda_encyclopedia_name));
+  const deadNames = new Set(ammoItems
+    .filter(a => a.unobtainable === true && !obtainableNames.has(a.pda_encyclopedia_name))
+    .map(a => a.pda_encyclopedia_name));
+  let stripped = 0;
+  if (deadNames.size > 0) {
+    for (const data of categoryData.values()) {
+      for (const item of data.items) {
+        for (const field of ["ui_ammo_types", "st_data_export_ammo_types_alt"]) {
+          const raw = item[field];
+          if (!raw) continue;
+          const kept = raw.split(";").filter(s => !deadNames.has(s.trim()));
+          if (kept.length === raw.split(";").length) continue;
+          item[field] = kept.join(";");
+          stripped++;
+        }
+      }
+    }
+    console.log(`Stripped unobtainable ammo (${[...deadNames].join(", ")}) from ${stripped} weapon ammo lists`);
+  }
+}
+
 // ── Merge synthetic (hand-authored) items into category data + index ─────────
 // These are entries the game exporter doesn't emit — e.g. meta artefacts like
 // Lucifer that the game spawns dynamically rather than placing in the world.
@@ -2419,7 +2448,10 @@ if (ammoData) {
   // Build caliber groups with full item data
   const caliberGroups = new Map();
   const ammoByName = new Map();
-  for (const item of ammoData.items) {
+  // Unobtainable ammo stays out of every caliber group, so it never shows up as a
+  // weapon's compatible ammo or feeds the ballistic-range maxima below.
+  const obtainableAmmo = ammoData.items.filter(item => item.unobtainable !== true);
+  for (const item of obtainableAmmo) {
     ammoByName.set(item.displayName || item.pda_encyclopedia_name, item);
     const m = item.id.match(/(\d+\.?\d*x\d+)/);
     if (!m) continue;
@@ -2463,7 +2495,7 @@ if (ammoData) {
     if (caliberGroups.has(val)) continue;
     // Match ammo items whose name starts with this value
     const matches = [];
-    for (const item of ammoData.items) {
+    for (const item of obtainableAmmo) {
       const name = item.displayName || item.pda_encyclopedia_name;
       if (name === val || name.startsWith(val + " ") || name.startsWith(val + ",")) {
         matches.push(item);
@@ -2542,7 +2574,7 @@ if (ammoData) {
       const altAmmoTypes = (wpn["st_data_export_ammo_types_alt"] || "").split(";").map(s => s.trim()).filter(Boolean);
       const allAmmoKeys = [...ammoTypes, ...altAmmoTypes];
 
-      for (const ammoItem of ammoData.items) {
+      for (const ammoItem of obtainableAmmo) {
         const ammoName = ammoItem.pda_encyclopedia_name || ammoItem.displayName || "";
         const isCompat = allAmmoKeys.some(t => ammoName === t || ammoName.startsWith(t));
         if (!isCompat) continue;

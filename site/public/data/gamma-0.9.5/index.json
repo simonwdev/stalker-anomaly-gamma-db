@@ -153,6 +153,7 @@
     "id": "ammo_12x70_buck_self",
     "name": "ammo-12x70-buck_self",
     "category": "Ammo",
+    "unobtainable": true,
     "displayName": "ammo-12x70-buck_self"
   },
   {

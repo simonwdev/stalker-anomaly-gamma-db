@@ -7,20 +7,29 @@
  * import from a specific run folder instead.
  *
  * All CSV and JSON files are copied from the resolved run folder to data/<pack>/.
+ * The run's traders/ subfolder (one folder of CSVs per trader) replaces data/<pack>/traders/.
  * Translation CSVs (en_us.csv, ru_ru.csv, fr_fr.csv) are replaced by default.
  * Pass --merge-translations to merge new keys into existing translation files instead.
+ *
+ * "Export all" does not run every exporter command (e.g. Export item icons and Export
+ * traders mapping are separate), so pack files absent from the run are listed at the end:
+ * their old copies are kept, and are stale unless you ran those commands too.
  *
  * export_item_icons.csv is additionally staged to <GAMMA>\data\ (where the MO2
  * icon-extractor plugin reads it), so the plugin crops from the latest atlas coords.
  *
+ * The GAMMA (MO2) folder defaults to C:\games\gamma0.9.5\gamma; override it with
+ * --gamma or the GAMMA_DIR environment variable.
+ *
  * Usage:
  *   node scripts/import-game-exports.mjs --pack gamma-0.9.5
- *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --root "D:\gamma0.9.5\GAMMA\overwrite\bin"
- *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --src "D:\gamma0.9.5\GAMMA\overwrite\bin\2026-07-16_20-27-45"
+ *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --gamma "D:\gamma0.9.5\GAMMA"
+ *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --root "C:\games\gamma0.9.5\gamma\overwrite\bin"
+ *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --src "C:\games\gamma0.9.5\gamma\overwrite\bin\2026-07-16_20-27-45"
  *   node scripts/import-game-exports.mjs --pack gamma-0.9.5 --merge-translations
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, copyFileSync, statSync, mkdirSync } from "fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, copyFileSync, statSync, mkdirSync, cpSync, rmSync } from "fs";
 import { join } from "path";
 
 function parseArgs(argv) {
@@ -39,7 +48,9 @@ function parseArgs(argv) {
   return args;
 }
 
-const GAMMA_DIR = "D:\\gamma0.9.5\\GAMMA";
+const args = parseArgs(process.argv);
+
+const GAMMA_DIR = args.gamma || process.env.GAMMA_DIR || "C:\\games\\gamma0.9.5\\gamma";
 const DEFAULT_ROOT = join(GAMMA_DIR, "overwrite", "bin");
 
 // The MO2 icon-extractor plugin reads its CSV from <GAMMA>\data\export_item_icons.csv
@@ -52,13 +63,12 @@ const ICON_PLUGIN_DATA_DIR = join(GAMMA_DIR, "data");
 // Exporter run folders are named like 2026-07-16_20-27-45.
 const RUN_FOLDER_RE = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/;
 
-const args = parseArgs(process.argv);
 const pack = args.pack;
 const rootDir = args.root || DEFAULT_ROOT;
 const mergeTranslations = !!args["merge-translations"];
 
 if (!pack) {
-  console.error('Usage: node scripts/import-game-exports.mjs --pack <pack-id> [--root "<bin-path>"] [--src "<run-folder>"] [--merge-translations]');
+  console.error('Usage: node scripts/import-game-exports.mjs --pack <pack-id> [--gamma "<gamma-dir>"] [--root "<bin-path>"] [--src "<run-folder>"] [--merge-translations]');
   console.error(`  --root defaults to ${DEFAULT_ROOT} (latest timestamped run folder is picked automatically)`);
   console.error("  --src imports from a specific run folder, bypassing --root");
   process.exit(1);
@@ -164,6 +174,35 @@ for (const file of srcFiles) {
   }
 }
 
+// Traders: the exporter writes traders/<trader_section>/*.csv inside the run folder.
+// Replace the pack's traders/ wholesale so a trader dropped from the game doesn't
+// linger; leave it alone when the run has no traders/ (Export traders not run).
+const srcTraders = join(srcDir, "traders");
+let tradersCopied = 0;
+if (existsSync(srcTraders) && statSync(srcTraders).isDirectory()) {
+  const traderDirs = readdirSync(srcTraders).filter((f) => statSync(join(srcTraders, f)).isDirectory());
+  if (traderDirs.length > 0) {
+    const destTraders = join(destDir, "traders");
+    rmSync(destTraders, { recursive: true, force: true });
+    cpSync(srcTraders, destTraders, { recursive: true });
+    tradersCopied = traderDirs.length;
+    console.log(`traders/: replaced with ${tradersCopied} trader folders`);
+  }
+}
+
+// Pack files this run didn't produce keep their old copies; list them so a partial
+// export (e.g. Export all without Export item icons) isn't mistaken for a full refresh.
+const srcSet = new Set(srcFiles);
+const notInRun = readdirSync(destDir)
+  .filter((f) => (f.startsWith("export_") || TRANSLATION_FILES.has(f)) && (f.endsWith(".csv") || f.endsWith(".json")))
+  .filter((f) => !srcSet.has(f));
+if (notInRun.length > 0) {
+  console.log(`\nNot in this run (old copy kept, may be stale):\n  ${notInRun.join("\n  ")}`);
+}
+if (!tradersCopied) {
+  console.log("\nNo traders/ folder in this run: data/" + pack + "/traders/ left unchanged.");
+}
+
 // Stage the icon CSV where the MO2 icon-extractor plugin reads it, so its next run
 // crops from the atlas coords we just imported (keeps GAMMA\data\ in sync without a
 // separate setup-icon-extractor.mjs run).
@@ -174,4 +213,4 @@ if (srcFiles.includes(ICON_CSV)) {
   console.log(`${ICON_CSV}: also staged for the MO2 icon-extractor plugin → ${iconPluginDest}`);
 }
 
-console.log(`\nDone. ${copied} files copied${merged ? `, ${merged} translation files merged` : ""}.`);
+console.log(`\nDone. ${copied} files copied${merged ? `, ${merged} translation files merged` : ""}${tradersCopied ? `, ${tradersCopied} trader folders replaced` : ""}.`);

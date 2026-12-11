@@ -101,24 +101,6 @@
         "st_data_export_k_air_resistance": "1",
         "apClass": 1,
         "apValue": 3
-      },
-      {
-        "id": "ammo_12x70_buck_self",
-        "name": "ammo-12x70-buck_self",
-        "displayName": "ammo-12x70-buck_self",
-        "ui_inv_damage": "0.3",
-        "ui_inv_accuracy": "500%",
-        "ui_inv_wrange": "70%",
-        "st_data_export_falloff": "200%",
-        "ui_inv_bspeed": "142%",
-        "st_data_export_projectiles": "11",
-        "st_upgr_cost": "460",
-        "st_data_export_weapon_degradation": "100%",
-        "st_data_export_k_hit": "0.3",
-        "st_data_export_k_ap": "0.003",
-        "st_data_export_k_air_resistance": "2",
-        "apClass": 1,
-        "apValue": 3
       }
     ]
   },
@@ -1266,29 +1248,6 @@
         "st_data_export_k_air_resistance": "0.8",
         "apClass": 5,
         "apValue": 42
-      }
-    ]
-  },
-  "ammo-12x70-buck_self": {
-    "name": "ammo-12x70-buck_self",
-    "variants": [
-      {
-        "id": "ammo_12x70_buck_self",
-        "name": "ammo-12x70-buck_self",
-        "displayName": "ammo-12x70-buck_self",
-        "ui_inv_damage": "0.3",
-        "ui_inv_accuracy": "500%",
-        "ui_inv_wrange": "70%",
-        "st_data_export_falloff": "200%",
-        "ui_inv_bspeed": "142%",
-        "st_data_export_projectiles": "11",
-        "st_upgr_cost": "460",
-        "st_data_export_weapon_degradation": "100%",
-        "st_data_export_k_hit": "0.3",
-        "st_data_export_k_ap": "0.003",
-        "st_data_export_k_air_resistance": "2",
-        "apClass": 1,
-        "apValue": 3
       }
     ]
   },

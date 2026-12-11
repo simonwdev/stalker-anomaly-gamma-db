@@ -174,6 +174,7 @@
       "st_data_export_k_hit": "0.3",
       "st_data_export_k_ap": "0.003",
       "st_data_export_k_air_resistance": "2",
+      "unobtainable": true,
       "displayName": "ammo-12x70-buck_self",
       "hasStashDrop": false,
       "hasDisassemble": false,

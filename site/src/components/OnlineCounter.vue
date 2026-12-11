@@ -81,6 +81,12 @@ const DROP_JITTER_MIN_MS = 5_000;
 const DROP_JITTER_MAX_MS = 60_000;
 const GIVE_UP_RETRY_MS = 10 * 60_000;
 const HISTORY_RETAIN_MS = 7 * 24 * 60 * 60_000;
+// A page that is never visible (prerendered, opened in a background tab, or
+// fetched by a crawler) never opens a socket, and a visible one waits this long
+// first, so a quick bounce costs no connect/close pair on the Durable Object.
+// Both events count against the DO request quota; nothing else here does.
+// Set to 0 to connect as soon as the tab is visible.
+const CONNECT_DELAY_MS = 3_000;
 // Header sparkline geometry (CSS px). The line stops short of the right edge
 // so the 10px live dot sitting on its end stays inside the box.
 const SPARK_W = 56;
@@ -252,6 +258,7 @@ export default {
             try { this.channel.close(); } catch {}
             this.channel = null;
         }
+        this.connectGateCleanup?.();
         this.releaseLock?.();
         if (typeof window !== "undefined") {
             window.removeEventListener("pagehide", this.handleUnload);
@@ -351,9 +358,42 @@ export default {
                 });
             } catch {}
         },
+        // Resolves once the tab has been continuously visible for
+        // CONNECT_DELAY_MS, and stays pending for as long as it is hidden.
+        waitUntilVisibleFor() {
+            if (CONNECT_DELAY_MS === 0 && document.visibilityState === "visible") return Promise.resolve();
+            return new Promise((resolve) => {
+                let timer = null;
+                const cleanup = () => {
+                    document.removeEventListener("visibilitychange", onChange);
+                    if (timer !== null) clearTimeout(timer);
+                    timer = null;
+                    this.connectGateCleanup = null;
+                };
+                const onChange = () => {
+                    if (document.visibilityState === "visible") {
+                        if (timer === null) {
+                            timer = setTimeout(() => {
+                                cleanup();
+                                resolve();
+                            }, CONNECT_DELAY_MS);
+                        }
+                    } else if (timer !== null) {
+                        // Hidden again before the dwell elapsed: start it over.
+                        clearTimeout(timer);
+                        timer = null;
+                    }
+                };
+                this.connectGateCleanup = cleanup;
+                document.addEventListener("visibilitychange", onChange);
+                onChange();
+            });
+        },
         // Kill switch: a static (quota-free) flag file lets presence be turned
         // off for new page loads without touching the Worker. Fails open.
         async startIfEnabled() {
+            await this.waitUntilVisibleFor();
+            if (this.unloading) return;
             try {
                 const res = await fetch(CONFIG_URL, { cache: "no-store" });
                 if (res.ok) {

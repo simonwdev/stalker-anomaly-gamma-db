@@ -19,6 +19,10 @@
       "pda_encyclopedia_name": "st_gdb_addon_scope_integral",
       "st_data_export_description": "st_gdb_addon_scope_integral_descr",
       "st_upgr_cost": "0"
+    },
+    "ammo_12x70_buck_self": {
+      "_why": "Vanilla Anomaly's home-made buckshot, kept only as the tenth ammo_class entry on 12-gauge shotguns, where the UI scripts skip it by name. No trader stocks it (the GAMMA Economy [ammo] preset only lets traders buy it), its death_generic drop line is commented out, and no recipe makes it. item_weapon.ammo_aggregation also converts any box the actor picks up into plain ammo_12x70_buck. It has no translation either, so it rendered as the raw key ammo-12x70-buck_self.",
+      "unobtainable": true
     }
   }
 }
